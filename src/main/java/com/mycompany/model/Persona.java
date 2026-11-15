@@ -2,7 +2,7 @@ package com.mycompany.model;
 
 public class Persona {
 
-    public String nombre, dni, sexo;
+    private String nombre, dni, sexo;
 
     public Persona(String nombre, String dni, String sexo) {
         this.nombre = nombre;

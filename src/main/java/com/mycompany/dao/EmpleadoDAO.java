@@ -10,7 +10,6 @@ import java.util.List;
 import com.mycompany.conexion.Conexion;
 import com.mycompany.model.DatosNoCorrectosException;
 import com.mycompany.model.Empleado;
-import com.mycompany.model.Nomina;
 
 /** Acceso a las tablas empleados y nominas. */
 public class EmpleadoDAO {
@@ -24,7 +23,7 @@ public class EmpleadoDAO {
     public List<Empleado> obtenerEmpleados() throws SQLException, DatosNoCorrectosException {
         List<Empleado> lista = new ArrayList<>();
 
-        Connection connection = Conexion.getConnection();
+        Connection connection = Conexion.getInstance().getConnection();
         String sql = "SELECT * FROM empleados ORDER BY NOMBRE";
         PreparedStatement statement = connection.prepareStatement(sql);
         ResultSet resultSet = statement.executeQuery();
@@ -51,7 +50,7 @@ public class EmpleadoDAO {
     public Empleado obtenerEmpleado(String dni) throws SQLException, DatosNoCorrectosException {
         Empleado e = null;
 
-        Connection connection = Conexion.getConnection();
+        Connection connection = Conexion.getInstance().getConnection();
         String sql = "SELECT * FROM empleados WHERE DNI = ?";
         PreparedStatement statement = connection.prepareStatement(sql);
         statement.setString(1, dni);
@@ -77,7 +76,7 @@ public class EmpleadoDAO {
     public double obtenerSalario(String dni) throws SQLException {
         double sueldo = -1;
 
-        Connection connection = Conexion.getConnection();
+        Connection connection = Conexion.getInstance().getConnection();
         String sql = "SELECT SUELDO FROM nominas WHERE DNI = ?";
         PreparedStatement statement = connection.prepareStatement(sql);
         statement.setString(1, dni);
@@ -110,7 +109,6 @@ public class EmpleadoDAO {
             throws SQLException, DatosNoCorrectosException {
         List<Empleado> lista = new ArrayList<>();
 
-        // Preparamos cada valor: si está vacío, "%" (cualquiera)
         if (nombre.equals("")) {
             nombre = "%";
         } else {
@@ -131,7 +129,7 @@ public class EmpleadoDAO {
             anyos = "%";
         }
 
-        Connection connection = Conexion.getConnection();
+        Connection connection = Conexion.getInstance().getConnection();
         String sql = "SELECT * FROM empleados WHERE NOMBRE LIKE ? AND DNI LIKE ? AND SEXO LIKE ? "
                 + "AND CATEGORIA LIKE ? AND ANYOS LIKE ? ORDER BY NOMBRE";
         PreparedStatement statement = connection.prepareStatement(sql);
@@ -155,17 +153,14 @@ public class EmpleadoDAO {
     }
 
     /**
-     * Modifica un empleado y recalcula su sueldo en la tabla nominas.
-     * El sueldo no lo escribe el usuario: se calcula con {@link Nomina}.
+     * Modifica un empleado y guarda su sueldo en la tabla nominas.
+     * El sueldo ya viene calculado desde EmpleadoService.
      * @param e empleado con los datos nuevos (el DNI identifica el registro)
-     * @return el nuevo sueldo
+     * @param sueldo sueldo ya calculado
      * @throws SQLException si falla la operación (se hace rollback)
      */
-    public double editar(Empleado e) throws SQLException {
-        Nomina nomina = new Nomina();
-        double sueldo = nomina.sueldo(e);
-
-        Connection connection = Conexion.getConnection();
+    public void editar(Empleado e, double sueldo) throws SQLException {
+        Connection connection = Conexion.getInstance().getConnection();
         try {
             connection.setAutoCommit(false);
 
@@ -193,6 +188,5 @@ public class EmpleadoDAO {
             connection.close();
             throw ex;
         }
-        return sueldo;
     }
 }

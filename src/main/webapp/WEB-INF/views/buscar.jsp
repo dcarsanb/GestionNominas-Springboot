@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Buscar empleados</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilo.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
 <div class="contenedor">
   <h1>Buscar empleados</h1>
   <p>Rellena uno o varios campos; los vacíos se ignoran.</p>
-  <form action="${pageContext.request.contextPath}/empleados" method="post">
+  <form action="${pageContext.request.contextPath}/controlador" method="post">
     <input type="hidden" name="opcion" value="buscar"><br />
     <label>Nombre: <input type="text" name="nombre"></label><br />
     <label>DNI: <input type="text" name="dni"></label><br />

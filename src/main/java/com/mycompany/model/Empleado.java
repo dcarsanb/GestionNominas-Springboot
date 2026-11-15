@@ -3,19 +3,17 @@ package com.mycompany.model;
 public class Empleado extends Persona{
 
     private int categoria;
-    public int anyos;
+    private int anyos;
 
     public Empleado(String nombre, String dni, String sexo, int categoria, int anyos) throws DatosNoCorrectosException {
         super(nombre, dni, sexo);
-        if(categoria < 1 || categoria > 10){ /**Aqui miramos si la categoria introducida esta fuera delas indicaciones
-         Si esta fuera se lanza la exception, sino continua abajo */
-            throw new DatosNoCorrectosException("Datos no correctos");
+        if(categoria < 1 || categoria > 10){ // Si la categoria esta fuera de 1 a 10 se lanza la exception
+            throw new DatosNoCorrectosException("La categoría debe estar entre 1 y 10.");
         }else{
             this.categoria = categoria;
         }
-        if(anyos <0){/**Aqui hacemos igual que arriba, comprobamos los anyos, si es menor que cero lanza la exception
-         Si es mayor que cero se salta la exception */
-            throw new DatosNoCorrectosException("Datos no correctos");
+        if(anyos < 0){ // Si los anyos son menores que cero se lanza la exception
+            throw new DatosNoCorrectosException("Los años trabajados no pueden ser negativos.");
         }else{
             this.anyos = anyos;
         }
@@ -23,13 +21,8 @@ public class Empleado extends Persona{
 
     public Empleado(String nombre, String dni, String sexo) throws DatosNoCorrectosException{
         super(nombre, dni, sexo);
-        categoria =1;
-        anyos=0;
-
-        if(categoria < 1 || categoria > 10 || anyos <0){ //En este caso hacemos igual que arriba, pero metiendo todas las variables en el mismo if
-            throw new DatosNoCorrectosException("Datos no correctos");
-        }
-
+        categoria = 1;
+        anyos = 0;
     }
 
     public int getCategoria() {
@@ -45,8 +38,9 @@ public class Empleado extends Persona{
     }
 
     public void imprime(){
-        System.out.println("Nombre: "+nombre+", DNI: "+dni+", Sexo: "+sexo+", Categoria: "+categoria+", Anyos:"+anyos);
+        System.out.println("Nombre: "+getNombre()+", DNI: "+getDni()+", Sexo: "+getSexo()+", Categoria: "+categoria+", Anyos:"+anyos);
     }
+
     public int getAnyos(){
         return anyos;
     }

@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Error</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilo.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
 <div class="contenedor">

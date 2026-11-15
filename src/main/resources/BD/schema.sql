@@ -23,8 +23,8 @@ INSERT INTO empleados (NOMBRE, DNI, SEXO, CATEGORIA, ANYOS) VALUES
 ('David',  '12345678Y', 'M', 1, 3),
 ('Dani', '00000000D', 'M', 7, 3),
 ('Garrido', '11111111G', 'M', 1, 2),
-('Mama', '22222222X', 'F', 1, 2),
-('Loli', '33333333L', 'F', 3, 5);
+('Irene', '22222222X', 'F', 1, 2),
+('Laura', '33333333L', 'F', 3, 5);
 
 
 -- Sueldo de cada empleado: base de la categoría + 5000 por año trabajado

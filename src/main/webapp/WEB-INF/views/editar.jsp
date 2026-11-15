@@ -5,12 +5,12 @@
 <head>
   <meta charset="UTF-8">
   <title>Modificar empleado</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilo.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
 <div class="contenedor">
   <h1>Modificar empleado</h1>
-  <form action="${pageContext.request.contextPath}/empleados" method="post">
+  <form action="${pageContext.request.contextPath}/controlador" method="post">
     <input type="hidden" name="opcion" value="editar">
     <label>DNI: <input type="text" name="dni" value="<c:out value='${empleado.dni}'/>" readonly></label>
     <label>Nombre: <input type="text" name="nombre" value="<c:out value='${empleado.nombre}'/>" required></label>
