@@ -1,5 +1,8 @@
-package com.mycompany.model;
+package com.mycompany.business.services;
 
+import com.mycompany.business.entities.Empleado;
+
+/** Regla de negocio: calcula el sueldo de un empleado según su categoría y sus años trabajados. */
 public class Nomina{
 
     private static final int SUELDO_BASE[] =

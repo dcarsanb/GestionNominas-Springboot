@@ -1,22 +1,22 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isErrorPage="true"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ include file="/WEB-INF/views/include.jsp" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Error</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
+  <title><fmt:message key="error.heading"/></title>
+  <link rel="stylesheet" href="<c:url value='/css/estilos.css'/>">
 </head>
 <body>
 <div class="contenedor">
-  <h1>Ha ocurrido un error</h1>
+  <h1><fmt:message key="error.heading"/></h1>
   <p class="error">
     <c:choose>
-      <c:when test="${empty mensaje}">Se ha producido un error inesperado o la página no existe.</c:when>
+      <c:when test="${empty mensaje}"><fmt:message key="error.generico"/></c:when>
       <c:otherwise><c:out value="${mensaje}"/></c:otherwise>
     </c:choose>
   </p>
-  <button class="btn" type="button" onclick="history.back()">Volver</button>
+  <button class="btn" type="button" onclick="history.back()"><fmt:message key="boton.volver"/></button>
 </div>
 </body>
 </html>

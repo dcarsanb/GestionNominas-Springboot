@@ -1,9 +1,35 @@
-package com.mycompany.model;
+package com.mycompany.business.entities;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+
+import com.mycompany.business.exceptions.DatosNoCorrectosException;
+
+/**
+ * Entidad JPA de la tabla "empleados".
+ * Las validaciones (@Min, @Max...) se aplican en el formulario gracias a @Valid en el controlador.
+ */
+@Entity
+@Table(name = "empleados")
 public class Empleado extends Persona{
 
+    @Min(1)
+    @Max(10)
+    @Column(name = "CATEGORIA")
     private int categoria;
+
+    @Min(0)
+    @Column(name = "ANYOS")
     private int anyos;
+
+    /** Constructor vacío: lo necesitan JPA y Spring. */
+    public Empleado() {
+        categoria = 1;
+        anyos = 0;
+    }
 
     public Empleado(String nombre, String dni, String sexo, int categoria, int anyos) throws DatosNoCorrectosException {
         super(nombre, dni, sexo);
@@ -43,6 +69,10 @@ public class Empleado extends Persona{
 
     public int getAnyos(){
         return anyos;
+    }
+
+    public void setAnyos(int anyos) {
+        this.anyos = anyos;
     }
 
 }

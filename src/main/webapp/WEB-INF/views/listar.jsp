@@ -1,20 +1,26 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ include file="/WEB-INF/views/include.jsp" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Listado de empleados</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
+  <title><fmt:message key="listar.heading"/></title>
+  <link rel="stylesheet" href="<c:url value='/css/estilos.css'/>">
 </head>
 <body>
 <div class="contenedor">
-  <h1>Listado de empleados</h1>
+  <h1><fmt:message key="listar.heading"/></h1>
   <c:choose>
-    <c:when test="${empty lista}"><p class="aviso">No hay empleados registrados.</p></c:when>
+    <c:when test="${empty lista}"><p class="aviso"><fmt:message key="listar.vacio"/></p></c:when>
     <c:otherwise>
       <table>
-        <tr><th>Nombre</th><th>DNI</th><th>Sexo</th><th>Categoría</th><th>Años trabajados</th></tr>
+        <tr>
+          <th><fmt:message key="empleado.nombre"/></th>
+          <th><fmt:message key="empleado.dni"/></th>
+          <th><fmt:message key="empleado.sexo"/></th>
+          <th><fmt:message key="empleado.categoria"/></th>
+          <th><fmt:message key="empleado.anyos"/></th>
+        </tr>
         <c:forEach var="e" items="${lista}">
           <tr>
             <td><c:out value="${e.nombre}"/></td>
@@ -27,7 +33,7 @@
       </table>
     </c:otherwise>
   </c:choose>
-  <button class="btn" type="button" onclick="history.back()">Volver</button>
+  <button class="btn" type="button" onclick="history.back()"><fmt:message key="boton.volver"/></button>
 </div>
 </body>
 </html>

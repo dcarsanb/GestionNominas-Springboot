@@ -1,18 +1,18 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ include file="/WEB-INF/views/include.jsp" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Información</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
+  <title><fmt:message key="mensaje.heading"/></title>
+  <link rel="stylesheet" href="<c:url value='/css/estilos.css'/>">
 </head>
 <body>
 <div class="contenedor">
-  <h1>Operación realizada</h1>
+  <h1><fmt:message key="mensaje.heading"/></h1>
   <p class="ok"><c:out value="${mensaje}"/></p>
-  <a class="btn" href="${pageContext.request.contextPath}/index.html">Ir al menú</a>
-  <button class="btn secundario" type="button" onclick="history.back()">Volver</button>
+  <a class="btn" href="<c:url value='/inicio.htm'/>"><fmt:message key="boton.menu"/></a>
+  <button class="btn secundario" type="button" onclick="history.back()"><fmt:message key="boton.volver"/></button>
 </div>
 </body>
 </html>
