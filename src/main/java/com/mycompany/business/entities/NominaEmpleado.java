@@ -1,9 +1,9 @@
 package com.mycompany.business.entities;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
  * Entidad JPA de la tabla "nominas": guarda el sueldo ya calculado de cada empleado.

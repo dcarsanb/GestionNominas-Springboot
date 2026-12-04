@@ -2,7 +2,6 @@ package com.mycompany.business.services;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +19,17 @@ import com.mycompany.business.repositories.NominaRepository;
 @Service
 public class EmpleadoService {
 
-    @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private final EmpleadoRepository empleadoRepository;
+    private final NominaRepository nominaRepository;
+    private final Nomina nomina;
 
-    @Autowired
-    private NominaRepository nominaRepository;
+    public EmpleadoService(EmpleadoRepository empleadoRepository,
+                           NominaRepository nominaRepository,
+                           Nomina nomina) {
+        this.empleadoRepository = empleadoRepository;
+        this.nominaRepository = nominaRepository;
+        this.nomina = nomina;
+    }
 
     @Transactional(readOnly = true)
     public List<Empleado> listar() {
@@ -58,8 +63,7 @@ public class EmpleadoService {
 
     /**
      * Guarda los cambios del empleado y recalcula su sueldo.
-     * Las dos operaciones van en la misma transacción: si falla una, se deshace la otra
-     * (lo que antes se hacía a mano con setAutoCommit(false), commit() y rollback()).
+     * Las dos operaciones van en la misma transacción: si falla una, se deshace la otra.
      * @return el nuevo sueldo
      * @throws DatosNoCorrectosException si el empleado no existe o sus datos no son válidos
      */
@@ -72,7 +76,6 @@ public class EmpleadoService {
             throw new DatosNoCorrectosException("El empleado no existe.");
         }
 
-        Nomina nomina = new Nomina();
         double sueldo = nomina.sueldo(e);
 
         empleadoRepository.save(e);

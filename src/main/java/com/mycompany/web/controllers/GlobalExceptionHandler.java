@@ -1,7 +1,7 @@
 package com.mycompany.web.controllers;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -10,13 +10,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import com.mycompany.business.exceptions.DatosNoCorrectosException;
 
 /**
- * Gestión centralizada de errores. Sustituye a los try/catch del antiguo FrontController
- * (y a ErrorComando): cualquier excepción de un controlador acaba en la vista "error".
+ * Gestión centralizada de errores de las pantallas web (vistas Thymeleaf).
+ * Está limitada a este paquete para que más adelante no interfiera con la API REST.
+ * Cualquier excepción de un controlador acaba en la vista "error".
  */
-@ControllerAdvice
+@ControllerAdvice(basePackages = "com.mycompany.web.controllers")
 public class GlobalExceptionHandler {
 
-    protected final Log logger = LogFactory.getLog(getClass());
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(DatosNoCorrectosException.class)
     public String datosNoCorrectos(DatosNoCorrectosException e, Model model) {

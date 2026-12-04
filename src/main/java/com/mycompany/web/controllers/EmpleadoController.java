@@ -1,10 +1,9 @@
 package com.mycompany.web.controllers;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,25 +18,20 @@ import com.mycompany.business.services.EmpleadoService;
 
 /**
  * Controlador de las pantallas de empleados.
- * Cada método sustituye a uno de los antiguos comandos:
- *   ListarComando                 -> listar()
- *   MostrarVistaComando("buscar") -> buscarForm()
- *   BuscarComando                 -> buscar()
- *   MostrarVistaComando("salario")-> salarioForm()
- *   SalarioComando                -> salario()
- *   EditarFormaComando            -> editarForm()
- *   EditarCommando                -> editar()
- * Cada método devuelve el nombre lógico de la vista, que el ViewResolver convierte en una JSP.
+ * Cada método devuelve el nombre lógico de la vista, que Thymeleaf busca en
+ * src/main/resources/templates (por ejemplo "listar" -> listar.html).
  */
 @Controller
 public class EmpleadoController {
 
-    protected final Log logger = LogFactory.getLog(getClass());
+    private static final Logger logger = LoggerFactory.getLogger(EmpleadoController.class);
 
-    @Autowired
-    private EmpleadoService empleadoService;
+    private final EmpleadoService empleadoService;
 
-    // ---------- Listar ----------
+    public EmpleadoController(EmpleadoService empleadoService) {
+        this.empleadoService = empleadoService;
+    }
+
 
     @GetMapping("/listar.htm")
     public String listar(Model model) {
@@ -45,7 +39,6 @@ public class EmpleadoController {
         return "listar";
     }
 
-    // ---------- Buscar ----------
 
     @GetMapping("/buscar.htm")
     public String buscarForm() {
@@ -65,7 +58,6 @@ public class EmpleadoController {
         return "resultados";
     }
 
-    // ---------- Consultar salario ----------
 
     @GetMapping("/salario.htm")
     public String salarioForm() {
@@ -86,7 +78,6 @@ public class EmpleadoController {
         return "mostrarSalario";
     }
 
-    // ---------- Editar ----------
 
     /** Carga el empleado y muestra el formulario (petición GET). */
     @GetMapping("/editar.htm")
@@ -115,7 +106,7 @@ public class EmpleadoController {
 
         empleado.setNombre(empleado.getNombre().trim());
         double sueldo = empleadoService.editar(empleado);
-        logger.info("Empleado " + empleado.getDni() + " actualizado. Nuevo sueldo: " + sueldo);
+        logger.info("Empleado {} actualizado. Nuevo sueldo: {}", empleado.getDni(), sueldo);
 
         model.addAttribute("mensaje", "Empleado " + empleado.getNombre()
                 + " actualizado. Nuevo sueldo calculado: " + sueldo + " €.");
