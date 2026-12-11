@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{mostrarSalario.heading})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{mostrarSalario.heading}">Salario del empleado</h1>
+
+    <table>
+        <tr>
+            <th th:text="#{empleado.dni}">DNI</th>
+            <th th:text="#{mostrarSalario.sueldo}">Sueldo</th>
+        </tr>
+        <tr>
+            <td th:text="${dni}"></td>
+            <td th:text="${#numbers.formatDecimal(sueldo, 1, 'POINT', 2, 'COMMA')} + ' €'"></td>
+        </tr>
+    </table>
+
+    <a class="btn" th:href="@{/empleados/salario}" th:text="#{boton.volver}">Volver</a>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>

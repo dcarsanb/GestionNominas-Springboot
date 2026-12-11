@@ -1,9 +1,11 @@
 package com.mycompany.business.entities;
 
-import javax.persistence.Column;
-import javax.persistence.Id;
-import javax.persistence.MappedSuperclass;
-import javax.validation.constraints.NotBlank;
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * Superclase de Empleado. No tiene tabla propia (@MappedSuperclass):
@@ -12,7 +14,7 @@ import javax.validation.constraints.NotBlank;
 @MappedSuperclass
 public class Persona {
 
-    @NotBlank
+    @NotBlank(message = "{empleado.nombre.vacio}")
     @Column(name = "NOMBRE", nullable = false)
     private String nombre;
 
@@ -20,10 +22,12 @@ public class Persona {
     @Column(name = "DNI", length = 9)
     private String dni;
 
+    @NotNull(message = "{empleado.sexo.invalido}")
+    @Pattern(regexp = "[MF]", message = "{empleado.sexo.invalido}")
     @Column(name = "SEXO", nullable = false, length = 1)
     private String sexo;
 
-    /** Constructor vacío: lo necesitan JPA (para cargar de la BD) y Spring (para rellenar el formulario). */
+    /** Constructor vacío: lo necesitan JPA, Spring (formularios) y Jackson (JSON). */
     public Persona() {
     }
 

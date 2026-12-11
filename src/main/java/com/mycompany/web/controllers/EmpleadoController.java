@@ -1,30 +1,34 @@
 package com.mycompany.web.controllers;
 
-import jakarta.validation.Valid;
+import java.util.Locale;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.mycompany.business.entities.Empleado;
 import com.mycompany.business.exceptions.DatosNoCorrectosException;
+import com.mycompany.business.exceptions.EmpleadoNotFoundException;
 import com.mycompany.business.services.EmpleadoService;
 
+import jakarta.validation.Valid;
+
 /**
- * Controlador de las pantallas de empleados.
- * Cada método devuelve el nombre lógico de la vista, que Thymeleaf busca en
- * src/main/resources/templates (por ejemplo "listar" -> listar.html).
+ * Controlador de las pantallas (devuelve nombres de plantilla Thymeleaf).
+ * El resultado de las operaciones llega a la vista a través del Model.
  */
 @Controller
 public class EmpleadoController {
 
-    private static final Logger logger = LoggerFactory.getLogger(EmpleadoController.class);
+    private final Log logger = LogFactory.getLog(getClass());
 
     private final EmpleadoService empleadoService;
 
@@ -32,84 +36,77 @@ public class EmpleadoController {
         this.empleadoService = empleadoService;
     }
 
+    // ---------- Listar ----------
 
-    @GetMapping("/listar.htm")
+    @GetMapping("/empleados")
     public String listar(Model model) {
         model.addAttribute("lista", empleadoService.listar());
         return "listar";
     }
 
+    // ---------- Buscar ----------
 
-    @GetMapping("/buscar.htm")
+    @GetMapping("/empleados/buscar")
     public String buscarForm() {
         return "buscar";
     }
 
-    @PostMapping("/buscar.htm")
-    public String buscar(@RequestParam(name = "nombre", defaultValue = "") String nombre,
-                         @RequestParam(name = "dni", defaultValue = "") String dni,
-                         @RequestParam(name = "sexo", defaultValue = "") String sexo,
-                         @RequestParam(name = "categoria", defaultValue = "") String categoria,
-                         @RequestParam(name = "anyos", defaultValue = "") String anyos,
-                         Model model) throws DatosNoCorrectosException {
-
-        model.addAttribute("lista", empleadoService.buscar(nombre.trim(), dni.trim().toUpperCase(),
-                sexo.trim(), categoria.trim(), anyos.trim()));
+    @GetMapping("/empleados/resultados")
+    public String resultados(@RequestParam(name = "nombre", required = false) String nombre,
+                             @RequestParam(name = "dni", required = false) String dni,
+                             @RequestParam(name = "sexo", required = false) String sexo,
+                             @RequestParam(name = "categoria", required = false) Integer categoria,
+                             @RequestParam(name = "anyos", required = false) Integer anyos,
+                             Model model) {
+        model.addAttribute("lista", empleadoService.buscar(nombre, dni, sexo, categoria, anyos));
         return "resultados";
     }
 
+    // ---------- Consultar salario ----------
 
-    @GetMapping("/salario.htm")
+    @GetMapping("/empleados/salario")
     public String salarioForm() {
         return "salario";
     }
 
-    @PostMapping("/salario.htm")
-    public String salario(@RequestParam("dni") String dni, Model model) throws DatosNoCorrectosException {
-        dni = dni.trim().toUpperCase();
-        double sueldo = empleadoService.consultarSalario(dni);
-
-        if (sueldo == -1) {
-            throw new DatosNoCorrectosException("No existe ninguna nómina para el DNI " + dni + ".");
-        }
-
-        model.addAttribute("dni", dni);
-        model.addAttribute("sueldo", sueldo);
+    @GetMapping("/empleados/salario/resultado")
+    public String salario(@RequestParam("dni") String dni, Model model) throws EmpleadoNotFoundException {
+        String dniNormalizado = dni.trim().toUpperCase(Locale.ROOT);
+        model.addAttribute("dni", dniNormalizado);
+        model.addAttribute("sueldo", empleadoService.consultarSalario(dniNormalizado));
         return "mostrarSalario";
     }
 
+    // ---------- Editar ----------
 
-    /** Carga el empleado y muestra el formulario (petición GET). */
-    @GetMapping("/editar.htm")
-    public String editarForm(@RequestParam("dni") String dni, Model model) throws DatosNoCorrectosException {
-        Empleado e = empleadoService.obtener(dni);
-
-        if (e == null) {
-            throw new DatosNoCorrectosException("El empleado no existe.");
-        }
-
-        model.addAttribute("empleado", e);
+    @GetMapping("/empleados/{dni}/editar")
+    public String editarForm(@PathVariable("dni") String dni, Model model) throws EmpleadoNotFoundException {
+        model.addAttribute("empleado", empleadoService.obtener(dni.trim().toUpperCase(Locale.ROOT)));
         return "editar";
     }
 
     /**
-     * Recibe el formulario (petición POST). Spring rellena el objeto Empleado con los datos del formulario
-     * y @Valid lo valida; si hay errores se vuelve a mostrar el formulario con los mensajes.
+     * Recibe el formulario. @Valid valida el Empleado; si hay errores se vuelve a mostrar el formulario.
+     * Si todo va bien se redirige al listado (patrón Post-Redirect-Get) para que al refrescar
+     * el navegador no se reenvíe el formulario.
      */
-    @PostMapping("/editar.htm")
-    public String editar(@Valid @ModelAttribute("empleado") Empleado empleado, BindingResult result, Model model)
-            throws DatosNoCorrectosException {
+    @PostMapping("/empleados/{dni}/editar")
+    public String editar(@PathVariable("dni") String dni,
+                         @Valid @ModelAttribute("empleado") Empleado empleado,
+                         BindingResult result,
+                         RedirectAttributes redirectAttributes) throws DatosNoCorrectosException {
 
+        empleado.setDni(dni.trim().toUpperCase(Locale.ROOT)); // el DNI manda el de la URL, no el del formulario
         if (result.hasErrors()) {
             return "editar";
         }
 
         empleado.setNombre(empleado.getNombre().trim());
         double sueldo = empleadoService.editar(empleado);
-        logger.info("Empleado {} actualizado. Nuevo sueldo: {}", empleado.getDni(), sueldo);
+        logger.info("Empleado " + empleado.getDni() + " actualizado. Nuevo sueldo: " + sueldo);
 
-        model.addAttribute("mensaje", "Empleado " + empleado.getNombre()
+        redirectAttributes.addFlashAttribute("mensaje", "Empleado " + empleado.getNombre()
                 + " actualizado. Nuevo sueldo calculado: " + sueldo + " €.");
-        return "mensaje";
+        return "redirect:/empleados";
     }
 }

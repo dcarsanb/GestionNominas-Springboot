@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{editar.heading})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{editar.heading}">Modificar empleado</h1>
+
+    <form th:action="@{/empleados/{dni}/editar(dni=${empleado.dni})}" th:object="${empleado}" method="post">
+
+        <!-- El DNI es la clave primaria: solo se muestra, no se envía -->
+        <label><span th:text="#{empleado.dni}">DNI</span>:
+            <input type="text" th:value="*{dni}" readonly></label>
+
+        <label><span th:text="#{empleado.nombre}">Nombre</span>:
+            <input type="text" th:field="*{nombre}" required>
+            <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span></label>
+
+        <label><span th:text="#{empleado.sexo}">Sexo</span>:
+            <select th:field="*{sexo}">
+                <option value="M">M</option>
+                <option value="F">F</option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('sexo')}" th:errors="*{sexo}"></span></label>
+
+        <label><span th:text="#{empleado.categoria}">Categoría</span>:
+            <input type="number" th:field="*{categoria}" min="1" max="10" required>
+            <span class="error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></span></label>
+
+        <label><span th:text="#{empleado.anyos}">Años trabajados</span>:
+            <input type="number" th:field="*{anyos}" min="0" required>
+            <span class="error" th:if="${#fields.hasErrors('anyos')}" th:errors="*{anyos}"></span></label>
+
+        <p class="aviso" th:text="#{editar.aviso}">El sueldo se recalcula automáticamente al guardar.</p>
+        <button class="btn" type="submit" th:text="#{boton.guardar}">Guardar</button>
+    </form>
+
+    <a class="btn secundario" th:href="@{/empleados/buscar}" th:text="#{boton.volver}">Volver</a>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>

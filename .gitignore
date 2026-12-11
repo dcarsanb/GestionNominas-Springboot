@@ -1,20 +1,15 @@
-# Maven
 target/
 
-# IntelliJ
 .idea/
 *.iml
 
-# Eclipse
 .classpath
 .project
 .settings/
 
-# Restos del proyecto anterior
 .smarttomcat/
 .tmp.drivedownload/
 .tmp.driveupload/
 
-# Sistema
 .DS_Store
 Thumbs.db

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Fragmentos comunes (principio DRY): cabecera y pie se escriben una sola vez -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo}">Gestión de Nóminas</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<footer class="pie" th:fragment="pie">
+    <p th:text="#{pie.texto}">Gestión de Nóminas</p>
+</footer>
+</body>
+</html>

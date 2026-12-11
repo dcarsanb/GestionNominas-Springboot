@@ -8,64 +8,58 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mycompany.business.entities.Empleado;
 import com.mycompany.business.entities.NominaEmpleado;
 import com.mycompany.business.exceptions.DatosNoCorrectosException;
+import com.mycompany.business.exceptions.EmpleadoNotFoundException;
 import com.mycompany.business.repositories.EmpleadoRepository;
 import com.mycompany.business.repositories.NominaRepository;
 
 /**
- * Capa de servicio (Service Layer): está entre los controladores y los repositorios.
- * Los controladores solo hablan con esta clase y nunca con los repositorios directamente.
- * Aquí está la lógica de negocio, por ejemplo el cálculo del sueldo.
+ * Capa de servicio: aquí está la lógica de negocio. Lo usan tanto el controlador MVC (Thymeleaf)
+ * como el controlador REST (JSON), así que la lógica no se duplica.
+ * Las dependencias se reciben por constructor (la forma recomendada en el tema).
  */
 @Service
+@Transactional(readOnly = true)
 public class EmpleadoService {
 
     private final EmpleadoRepository empleadoRepository;
     private final NominaRepository nominaRepository;
     private final Nomina nomina;
 
-    public EmpleadoService(EmpleadoRepository empleadoRepository,
-                           NominaRepository nominaRepository,
-                           Nomina nomina) {
+    public EmpleadoService(EmpleadoRepository empleadoRepository, NominaRepository nominaRepository, Nomina nomina) {
         this.empleadoRepository = empleadoRepository;
         this.nominaRepository = nominaRepository;
         this.nomina = nomina;
     }
 
-    @Transactional(readOnly = true)
     public List<Empleado> listar() {
         return empleadoRepository.findAllByOrderByNombreAsc();
     }
 
-    /** @return el empleado, o null si no existe */
-    @Transactional(readOnly = true)
-    public Empleado obtener(String dni) {
-        return empleadoRepository.findById(dni).orElse(null);
+    public Empleado obtener(String dni) throws EmpleadoNotFoundException {
+        return empleadoRepository.findById(dni)
+                .orElseThrow(() -> new EmpleadoNotFoundException("No existe ningún empleado con el DNI " + dni + "."));
     }
 
-    /** @return el sueldo guardado en la tabla nominas, o -1 si no hay nómina para ese DNI */
-    @Transactional(readOnly = true)
-    public double consultarSalario(String dni) {
-        return nominaRepository.findById(dni).map(NominaEmpleado::getSueldo).orElse(-1.0);
+    public double consultarSalario(String dni) throws EmpleadoNotFoundException {
+        return nominaRepository.findById(dni)
+                .map(NominaEmpleado::getSueldo)
+                .orElseThrow(() -> new EmpleadoNotFoundException("No existe ninguna nómina para el DNI " + dni + "."));
     }
 
-    /**
-     * Busca empleados. Los campos vacíos no filtran.
-     * @throws DatosNoCorrectosException si categoría o años no son números enteros
-     */
-    @Transactional(readOnly = true)
-    public List<Empleado> buscar(String nombre, String dni, String sexo, String categoria, String anyos)
-            throws DatosNoCorrectosException {
-        return empleadoRepository.buscar(nombre, dni,
-                sexo.isEmpty() ? null : sexo,
-                aEntero(categoria, "La categoría"),
-                aEntero(anyos, "Los años trabajados"));
+    /** Busca empleados. Los campos que vienen vacíos o a null no filtran. */
+    public List<Empleado> buscar(String nombre, String dni, String sexo, Integer categoria, Integer anyos) {
+        return empleadoRepository.buscar(
+                limpiar(nombre),
+                limpiar(dni).toUpperCase(),
+                (sexo == null || sexo.isBlank()) ? null : sexo.trim().toUpperCase(),
+                categoria,
+                anyos);
     }
 
     /**
-     * Guarda los cambios del empleado y recalcula su sueldo.
-     * Las dos operaciones van en la misma transacción: si falla una, se deshace la otra.
+     * Guarda los cambios del empleado y recalcula su sueldo. Las dos operaciones van en la misma
+     * transacción: si falla una, se deshace la otra.
      * @return el nuevo sueldo
-     * @throws DatosNoCorrectosException si el empleado no existe o sus datos no son válidos
      */
     @Transactional(rollbackFor = Exception.class)
     public double editar(Empleado e) throws DatosNoCorrectosException {
@@ -73,7 +67,7 @@ public class EmpleadoService {
             throw new DatosNoCorrectosException("La categoría debe estar entre 1 y 10.");
         }
         if (!empleadoRepository.existsById(e.getDni())) {
-            throw new DatosNoCorrectosException("El empleado no existe.");
+            throw new EmpleadoNotFoundException("No existe ningún empleado con el DNI " + e.getDni() + ".");
         }
 
         double sueldo = nomina.sueldo(e);
@@ -83,15 +77,7 @@ public class EmpleadoService {
         return sueldo;
     }
 
-    /** Convierte un texto a Integer; si está vacío devuelve null (ese campo no filtra). */
-    private Integer aEntero(String valor, String campo) throws DatosNoCorrectosException {
-        if (valor == null || valor.isEmpty()) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(valor);
-        } catch (NumberFormatException ex) {
-            throw new DatosNoCorrectosException(campo + " debe ser un número entero.");
-        }
+    private String limpiar(String valor) {
+        return valor == null ? "" : valor.trim();
     }
 }

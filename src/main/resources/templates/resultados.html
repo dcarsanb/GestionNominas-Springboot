@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{resultados.heading})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{resultados.heading}">Resultados de la búsqueda</h1>
+
+    <table th:if="${not #lists.isEmpty(lista)}">
+        <tr>
+            <th th:text="#{empleado.nombre}">Nombre</th>
+            <th th:text="#{empleado.dni}">DNI</th>
+            <th th:text="#{empleado.sexo}">Sexo</th>
+            <th th:text="#{empleado.categoria}">Categoría</th>
+            <th th:text="#{empleado.anyos.corto}">Años</th>
+            <th th:text="#{tabla.accion}">Acción</th>
+        </tr>
+        <tr th:each="e : ${lista}">
+            <td th:text="${e.nombre}"></td>
+            <td th:text="${e.dni}"></td>
+            <td th:text="${e.sexo}"></td>
+            <td th:text="${e.categoria}"></td>
+            <td th:text="${e.anyos}"></td>
+            <td><a th:href="@{/empleados/{dni}/editar(dni=${e.dni})}" th:text="#{accion.editar}">Editar</a></td>
+        </tr>
+    </table>
+    <p class="aviso" th:unless="${not #lists.isEmpty(lista)}" th:text="#{resultados.vacio}">No se encontraron empleados.</p>
+
+    <a class="btn" th:href="@{/empleados/buscar}" th:text="#{boton.volver}">Volver</a>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>

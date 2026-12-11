@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{salario.heading})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{salario.heading}">Consultar salario</h1>
+
+    <form th:action="@{/empleados/salario/resultado}" method="get">
+        <label><span th:text="#{salario.dni}">DNI del empleado</span>: <input type="text" name="dni" maxlength="9" required></label>
+        <button class="btn" type="submit" th:text="#{boton.consultar}">Consultar</button>
+    </form>
+
+    <a class="btn secundario" th:href="@{/}" th:text="#{boton.menu}">Ir al menú</a>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>

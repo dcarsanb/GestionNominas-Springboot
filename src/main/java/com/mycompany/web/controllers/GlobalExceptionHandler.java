@@ -1,41 +1,53 @@
 package com.mycompany.web.controllers;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.mycompany.business.exceptions.DatosNoCorrectosException;
+import com.mycompany.business.exceptions.EmpleadoNotFoundException;
 
 /**
- * Gestión centralizada de errores de las pantallas web (vistas Thymeleaf).
- * Está limitada a este paquete para que más adelante no interfiera con la API REST.
- * Cualquier excepción de un controlador acaba en la vista "error".
+ * Errores de las pantallas: cualquiera de estas excepciones acaba en la plantilla "error".
+ * Solo afecta a los controladores de este paquete (la API REST tiene su propio manejador).
  */
 @ControllerAdvice(basePackages = "com.mycompany.web.controllers")
 public class GlobalExceptionHandler {
 
-    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private final Log logger = LogFactory.getLog(getClass());
+
+    @ExceptionHandler(EmpleadoNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String noEncontrado(EmpleadoNotFoundException e, Model model) {
+        model.addAttribute("mensaje", e.getMessage());
+        return "error";
+    }
 
     @ExceptionHandler(DatosNoCorrectosException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String datosNoCorrectos(DatosNoCorrectosException e, Model model) {
         model.addAttribute("mensaje", e.getMessage());
         return "error";
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    public String baseDeDatos(DataAccessException e, Model model) {
-        logger.error("Error de base de datos", e);
-        model.addAttribute("mensaje", "Error de base de datos: " + e.getMostSpecificCause().getMessage());
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String parametroInvalido(MethodArgumentTypeMismatchException e, Model model) {
+        model.addAttribute("mensaje", "El valor '" + e.getValue() + "' no es válido para el parámetro '" + e.getName() + "'.");
         return "error";
     }
 
-    @ExceptionHandler(Exception.class)
-    public String inesperado(Exception e, Model model) {
-        logger.error("Error inesperado", e);
-        model.addAttribute("mensaje", "Error inesperado: " + e.getMessage());
+    @ExceptionHandler(DataAccessException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public String baseDeDatos(DataAccessException e, Model model) {
+        logger.error("Error de base de datos", e);
+        model.addAttribute("mensaje", "Error de base de datos: " + e.getMostSpecificCause().getMessage());
         return "error";
     }
 }

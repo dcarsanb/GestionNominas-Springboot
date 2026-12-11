@@ -1,0 +1,514 @@
+{
+  "info": {
+    "name": "GestionNominas API REST",
+    "description": "Pruebas de la API REST de GestionNominas (Spring Boot). Arrancar la aplicación y ejecutar la colección completa con el Collection Runner: cada petición lleva sus propios tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "1. Consultas (GET)",
+      "item": [
+        {
+          "name": "Listar todos los empleados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Devuelve un array con empleados\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "    pm.expect(json.length).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Cada empleado tiene los 5 campos\", function () {",
+                  "    pm.response.json().forEach(function (e) {",
+                  "        pm.expect(e).to.have.all.keys(\"nombre\", \"dni\", \"sexo\", \"categoria\", \"anyos\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por sexo (F)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Todos los empleados devueltos son mujeres\", function () {",
+                  "    pm.response.json().forEach(function (e) {",
+                  "        pm.expect(e.sexo).to.eql(\"F\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados?sexo=F",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"],
+              "query": [
+                {"key": "sexo", "value": "F"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por categoría y años",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Todos cumplen los dos filtros\", function () {",
+                  "    pm.response.json().forEach(function (e) {",
+                  "        pm.expect(e.categoria).to.eql(1);",
+                  "        pm.expect(e.anyos).to.eql(3);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados?categoria=1&anyos=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"],
+              "query": [
+                {"key": "categoria", "value": "1"},
+                {"key": "anyos", "value": "3"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener un empleado por DNI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Es el empleado pedido\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.dni).to.eql(\"12345678Y\");",
+                  "    pm.expect(e.nombre).to.be.a(\"string\");",
+                  "    pm.expect(e.categoria).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y"]
+            }
+          }
+        },
+        {
+          "name": "Consultar el salario de un empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Devuelve dni y sueldo\", function () {",
+                  "    const s = pm.response.json();",
+                  "    pm.expect(s.dni).to.eql(\"12345678Y\");",
+                  "    pm.expect(s.sueldo).to.be.a(\"number\");",
+                  "    pm.expect(s.sueldo).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y/salario",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y", "salario"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Actualización (PUT)",
+      "item": [
+        {
+          "name": "Actualizar empleado (categoría 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Se recalcula el sueldo: 70000 + 5000 x 3 años = 85000\", function () {",
+                  "    const r = pm.response.json();",
+                  "    pm.expect(r.empleado.categoria).to.eql(2);",
+                  "    pm.expect(r.sueldo).to.eql(85000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y"]
+            },
+            "description": "Modifica la categoría y recalcula la nómina. Ejecutar junto con la siguiente petición, que lo deja como estaba.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"David\",\n  \"sexo\": \"M\",\n  \"categoria\": 2,\n  \"anyos\": 3\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          }
+        },
+        {
+          "name": "Consultar salario tras la actualización",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La nómina guardada en la BD es la nueva (85000)\", function () {",
+                  "    pm.expect(pm.response.json().sueldo).to.eql(85000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y/salario",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y", "salario"]
+            }
+          }
+        },
+        {
+          "name": "Restaurar empleado (categoría 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Vuelve al sueldo original: 50000 + 5000 x 3 = 65000\", function () {",
+                  "    pm.expect(pm.response.json().sueldo).to.eql(65000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y"]
+            },
+            "description": "Deja los datos de la base de datos como estaban antes de las pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"David\",\n  \"sexo\": \"M\",\n  \"categoria\": 1,\n  \"anyos\": 3\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Errores (400 y 404)",
+      "item": [
+        {
+          "name": "Empleado inexistente -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(404);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/99999999Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "99999999Z"]
+            }
+          }
+        },
+        {
+          "name": "Salario de empleado inexistente -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(404);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/99999999Z/salario",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "99999999Z", "salario"]
+            }
+          }
+        },
+        {
+          "name": "Parámetro con tipo incorrecto -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(400);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados?categoria=abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados"],
+              "query": [
+                {"key": "categoria", "value": "abc"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Datos inválidos -> 400 con detalle por campo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(400);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa de los 4 campos incorrectos\", function () {",
+                  "    const detalles = pm.response.json().detalles;",
+                  "    pm.expect(detalles).to.be.an(\"array\");",
+                  "    pm.expect(detalles.length).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"sexo\": \"X\",\n  \"categoria\": 15,\n  \"anyos\": -1\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          }
+        },
+        {
+          "name": "JSON mal formado -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(400);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/12345678Y",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "12345678Y"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"David\", ",
+              "options": {"raw": {"language": "json"}}
+            }
+          }
+        },
+        {
+          "name": "Actualizar empleado inexistente -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"El error viene en JSON con el formato de la API\", function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.status).to.eql(404);",
+                  "    pm.expect(e.message).to.be.a(\"string\");",
+                  "    pm.expect(e.path).to.be.a(\"string\");",
+                  "    pm.expect(e.timestamp).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empleados/99999999Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "empleados", "99999999Z"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Fantasma\",\n  \"sexo\": \"M\",\n  \"categoria\": 1,\n  \"anyos\": 0\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

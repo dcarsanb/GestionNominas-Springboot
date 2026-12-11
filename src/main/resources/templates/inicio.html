@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{inicio.title})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{inicio.heading}">Gestión de Empleados</h1>
+    <nav class="menu">
+        <ul>
+            <li><a th:href="@{/empleados}" th:text="#{inicio.listar}">Mostrar todos los empleados</a></li>
+            <li><a th:href="@{/empleados/salario}" th:text="#{inicio.salario}">Mostrar el salario de un empleado</a></li>
+            <li><a th:href="@{/empleados/buscar}" th:text="#{inicio.buscar}">Buscar y modificar empleados</a></li>
+        </ul>
+    </nav>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>

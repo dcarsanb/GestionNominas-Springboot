@@ -1,31 +1,30 @@
 package com.mycompany.business.entities;
 
+import com.mycompany.business.exceptions.DatosNoCorrectosException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-import com.mycompany.business.exceptions.DatosNoCorrectosException;
-
 /**
- * Entidad JPA de la tabla "empleados".
- * Las validaciones (@Min, @Max...) se aplican en el formulario gracias a @Valid en el controlador.
+ * Entidad JPA de la tabla "empleados". También es el objeto que viaja en el JSON de la API
+ * y el que rellena el formulario de edición (por eso lleva las validaciones).
  */
 @Entity
 @Table(name = "empleados")
 public class Empleado extends Persona{
 
-    @Min(1)
-    @Max(10)
+    @Min(value = 1, message = "{empleado.categoria.rango}")
+    @Max(value = 10, message = "{empleado.categoria.rango}")
     @Column(name = "CATEGORIA")
     private int categoria;
 
-    @Min(0)
+    @Min(value = 0, message = "{empleado.anyos.negativo}")
     @Column(name = "ANYOS")
     private int anyos;
 
-    /** Constructor vacío: lo necesitan JPA y Spring. */
     public Empleado() {
         categoria = 1;
         anyos = 0;

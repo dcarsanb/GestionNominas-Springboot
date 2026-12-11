@@ -124,3 +124,9 @@ input, select {
     padding: 10px;
     border-radius: 6px;
 }
+.pie {
+    text-align: center;
+    color: #777;
+    font-size: .85rem;
+    margin-top: 2rem;
+}

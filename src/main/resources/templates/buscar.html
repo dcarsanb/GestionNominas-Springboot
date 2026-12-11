@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/general :: head(#{buscar.heading})}"></head>
+<body>
+<div class="contenedor">
+    <h1 th:text="#{buscar.heading}">Buscar empleados</h1>
+    <p th:text="#{buscar.ayuda}">Rellena uno o varios campos; los vacíos se ignoran.</p>
+
+    <form th:action="@{/empleados/resultados}" method="get">
+        <label><span th:text="#{empleado.nombre}">Nombre</span>: <input type="text" name="nombre"></label><br />
+        <label><span th:text="#{empleado.dni}">DNI</span>: <input type="text" name="dni"></label><br />
+        <label><span th:text="#{empleado.sexo}">Sexo</span>: <input type="text" name="sexo" maxlength="1"></label><br />
+        <label><span th:text="#{empleado.categoria}">Categoría</span>: <input type="number" name="categoria" min="1" max="10"></label><br />
+        <label><span th:text="#{empleado.anyos}">Años trabajados</span>: <input type="number" name="anyos" min="0"></label>
+        <button class="btn" type="submit" th:text="#{boton.buscar}">Buscar</button>
+    </form>
+
+    <a class="btn secundario" th:href="@{/}" th:text="#{boton.menu}">Ir al menú</a>
+</div>
+<footer th:replace="~{fragments/general :: pie}"></footer>
+</body>
+</html>
